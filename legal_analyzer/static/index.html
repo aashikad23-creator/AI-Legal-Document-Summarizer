@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal Document Analyzer</title>
+<style>
+  :root {
+    --bg:#f6f5f1; --surface:#ffffff; --ink:#1c1b19; --muted:#6b6862; --line:#e4e1da;
+    --accent:#1f4e79; --accent-ink:#ffffff;
+    --low:#2f6f4f; --low-bg:#e6f2ec; --medium:#8a5a00; --medium-bg:#fbf0d9;
+    --high:#b4440f; --high-bg:#fbe7dc; --critical:#a31621; --critical-bg:#fbe1e3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#161512; --surface:#1f1e1a; --ink:#efece6; --muted:#a09c93; --line:#35332d;
+      --accent:#7fb0e0; --accent-ink:#0f1a26;
+      --low:#6fcf9b; --low-bg:#1c2e25; --medium:#e6b34d; --medium-bg:#33290f;
+      --high:#f08a55; --high-bg:#3a2215; --critical:#ff7a85; --critical-bg:#3b1a1d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .tabs { display:flex; gap:4px; margin-bottom:14px; }
+  .tab { border:1px solid var(--line); background:transparent; color:var(--muted); padding:6px 14px; border-radius:999px; cursor:pointer; font:inherit; font-size:.9rem; }
+  .tab[aria-selected="true"] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .drop { border:2px dashed var(--line); border-radius:10px; padding:28px; text-align:center; color:var(--muted); cursor:pointer; }
+  .drop.over { border-color:var(--accent); color:var(--ink); }
+  .drop strong { color:var(--ink); }
+  textarea { width:100%; min-height:180px; resize:vertical; border:1px solid var(--line); border-radius:10px; padding:12px; background:transparent; color:var(--ink); font:.92rem/1.5 ui-monospace,Menlo,Consolas,monospace; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  button.primary { background:var(--accent); color:var(--accent-ink); border:0; padding:10px 20px; border-radius:8px; font:inherit; font-weight:600; cursor:pointer; }
+  button.primary:disabled { opacity:.5; cursor:wait; }
+  button.link { background:none; border:0; color:var(--accent); cursor:pointer; font:inherit; padding:0; text-decoration:underline; }
+  .note { color:var(--muted); font-size:.85rem; }
+  .error { background:var(--critical-bg); color:var(--critical); border-radius:8px; padding:10px 14px; margin-top:14px; }
+  .hidden { display:none !important; }
+
+  .overview { display:grid; grid-template-columns: 180px 1fr; gap:24px; align-items:center; }
+  @media (max-width:600px) { .overview { grid-template-columns: 1fr; justify-items:center; text-align:center; } }
+  .gauge { text-align:center; }
+  .gauge svg { width:160px; height:auto; }
+  .gauge .num { font-size:2rem; font-weight:700; line-height:1; }
+  .level { font-weight:600; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .chip { border-radius:999px; padding:2px 10px; font-size:.82rem; font-weight:600; border:0; }
+  .sev-critical { background:var(--critical-bg); color:var(--critical); }
+  .sev-high { background:var(--high-bg); color:var(--high); }
+  .sev-medium { background:var(--medium-bg); color:var(--medium); }
+  .sev-low { background:var(--low-bg); color:var(--low); }
+  button.chip { cursor:pointer; outline-offset:2px; }
+  button.chip.off { opacity:.35; }
+  .meta { color:var(--muted); font-size:.9rem; }
+
+  ul.plain { margin:0; padding-left:20px; } ul.plain li { margin-bottom:8px; }
+  dl.facts { display:grid; grid-template-columns: 150px 1fr; gap:6px 12px; margin:0; }
+  dl.facts dt { color:var(--muted); } dl.facts dd { margin:0; }
+
+  .finding { border:1px solid var(--line); border-left-width:4px; border-radius:8px; padding:12px 14px; margin-bottom:12px; }
+  .finding.sev-critical { border-left-color:var(--critical); background:transparent; }
+  .finding.sev-high { border-left-color:var(--high); background:transparent; }
+  .finding.sev-medium { border-left-color:var(--medium); background:transparent; }
+  .finding.sev-low { border-left-color:var(--low); background:transparent; }
+  .finding h3 { margin:0 0 4px; font-size:1rem; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .where { color:var(--muted); font-size:.85rem; margin-bottom:6px; }
+  blockquote { margin:8px 0; padding:6px 12px; border-left:3px solid var(--line); color:var(--muted); font-size:.92rem; }
+  .ask { font-size:.92rem; }
+
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .disclaimer { color:var(--muted); font-size:.85rem; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Legal Document Analyzer</h1>
+  <p class="sub">Summarise a contract and flag risky clauses. Runs locally; your document is processed in memory and not stored.</p>
+
+  <section class="card" aria-label="Input">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-upload" aria-selected="true">Upload file</button>
+      <button class="tab" role="tab" id="tab-paste" aria-selected="false">Paste text</button>
+    </div>
+
+    <div id="pane-upload">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file">
+        <p id="drop-text" style="margin:0"><strong>Drop a PDF, DOCX or TXT here</strong><br>or click to browse (max 10 MB)</p>
+      </div>
+      <input type="file" id="file" accept=".pdf,.docx,.txt,.md" class="hidden">
+    </div>
+
+    <div id="pane-paste" class="hidden">
+      <textarea id="text" placeholder="Paste contract text here..." aria-label="Contract text"></textarea>
+    </div>
+
+    <div class="row">
+      <button class="primary" id="go">Analyse document</button>
+      <button class="link" id="sample" type="button">Try the sample contract</button>
+    </div>
+    <div class="error hidden" id="error" role="alert"></div>
+  </section>
+
+  <div id="results" class="hidden"></div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var state = { mode: "upload", file: null, lastRequest: null };
+  var SEVERITIES = ["critical", "high", "medium", "low"];
+
+  // Build DOM safely: every string goes in as a text node, never as HTML.
+  function el(tag, props) {
+    var node = document.createElement(tag);
+    props = props || {};
+    Object.keys(props).forEach(function (k) {
+      if (k === "class") node.className = props[k];
+      else if (k === "text") node.textContent = props[k];
+      else node.setAttribute(k, props[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kid = arguments[i];
+      if (kid === null || kid === undefined) continue;
+      node.append(kid);
+    }
+    return node;
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    $("#tab-upload").setAttribute("aria-selected", mode === "upload");
+    $("#tab-paste").setAttribute("aria-selected", mode === "paste");
+    $("#pane-upload").classList.toggle("hidden", mode !== "upload");
+    $("#pane-paste").classList.toggle("hidden", mode !== "paste");
+  }
+
+  function showError(message) {
+    var box = $("#error");
+    box.textContent = message || "";
+    box.classList.toggle("hidden", !message);
+  }
+
+  function pickFile(file) {
+    if (!file) return;
+    state.file = file;
+    $("#drop-text").textContent = file.name + " (" + Math.max(1, Math.round(file.size / 1024)) + " KB)";
+  }
+
+  $("#tab-upload").addEventListener("click", function () { setMode("upload"); });
+  $("#tab-paste").addEventListener("click", function () { setMode("paste"); });
+  var drop = $("#drop");
+  drop.addEventListener("click", function () { $("#file").click(); });
+  drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#file").click(); } });
+  $("#file").addEventListener("change", function (e) { pickFile(e.target.files[0]); });
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { pickFile(e.dataTransfer.files[0]); });
+
+  $("#sample").addEventListener("click", function () {
+    fetch("/api/sample").then(function (r) {
+      if (!r.ok) throw new Error("Sample not available.");
+      return r.text();
+    }).then(function (text) {
+      $("#text").value = text;
+      setMode("paste");
+      analyse();
+    }).catch(function (err) { showError(err.message); });
+  });
+
+  // ---- request ----
+  function buildRequest(format) {
+    var query = format ? "?format=" + format : "";
+    if (state.mode === "upload") {
+      if (!state.file) return null;
+      var form = new FormData();
+      form.append("file", state.file);
+      return { url: "/api/analyze" + query, options: { method: "POST", body: form } };
+    }
+    var text = $("#text").value;
+    if (text.trim().length < 20) return null;
+    return {
+      url: "/api/analyze/text" + query,
+      options: { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text, filename: "pasted-text.txt" }) }
+    };
+  }
+
+  function analyse() {
+    showError("");
+    var req = buildRequest();
+    if (!req) { showError(state.mode === "upload" ? "Choose a file first." : "Paste at least a few sentences of contract text."); return; }
+    var button = $("#go");
+    button.disabled = true; button.textContent = "Analysing...";
+    state.lastRequest = function (format) { return buildRequest(format); };
+    fetch(req.url, req.options).then(function (res) {
+      return res.json().then(function (body) {
+        if (!res.ok) {
+          var detail = body && body.detail;
+          throw new Error(typeof detail === "string" ? detail : "The document could not be analysed.");
+        }
+        return body;
+      });
+    }).then(render).catch(function (err) {
+      showError(err.message || "Something went wrong.");
+    }).then(function () {
+      button.disabled = false; button.textContent = "Analyse document";
+    });
+  }
+  $("#go").addEventListener("click", analyse);
+
+  // ---- rendering ----
+  var COLORS = { Low: "var(--low)", Moderate: "var(--medium)", High: "var(--high)", Critical: "var(--critical)" };
+
+  function gauge(score, level) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 120 70");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Risk score " + score + " out of 100, " + level);
+    var arc = "M 10 60 A 50 50 0 0 1 110 60", length = Math.PI * 50;
+    var track = document.createElementNS(ns, "path");
+    track.setAttribute("d", arc); track.setAttribute("fill", "none"); track.setAttribute("stroke", "var(--line)");
+    track.setAttribute("stroke-width", "10"); track.setAttribute("stroke-linecap", "round");
+    var bar = document.createElementNS(ns, "path");
+    bar.setAttribute("d", arc); bar.setAttribute("fill", "none"); bar.setAttribute("stroke", COLORS[level] || "var(--accent)");
+    bar.setAttribute("stroke-width", "10"); bar.setAttribute("stroke-linecap", "round");
+    bar.setAttribute("stroke-dasharray", String(length));
+    bar.setAttribute("stroke-dashoffset", String(length * (1 - Math.max(0, Math.min(100, score)) / 100)));
+    svg.append(track, bar);
+    return svg;
+  }
+
+  function section(title) {
+    var card = el("section", { "class": "card" });
+    card.append(el("h2", { text: title }));
+    return card;
+  }
+
+  function badge(severity, text) {
+    return el("span", { "class": "chip sev-" + severity, text: text || severity });
+  }
+
+  function render(r) {
+    var out = $("#results");
+    out.textContent = "";
+
+    // Overview
+    var overview = el("section", { "class": "card overview" });
+    var g = el("div", { "class": "gauge" }, gauge(r.risk_score, r.risk_level),
+      el("div", { "class": "num", text: String(r.risk_score) }),
+      el("div", { "class": "level", text: r.risk_level + " risk" }));
+    var info = el("div", {}, el("h2", { text: r.filename }),
+      el("div", { "class": "meta", text: r.doc_type + " · " + r.word_count + " words · " + r.clause_count + " clauses" }));
+    var chips = el("div", { "class": "chips" });
+    var filters = {};
+    SEVERITIES.forEach(function (sev) {
+      var count = r.severity_counts[sev] || 0;
+      var chip = el("button", { "class": "chip sev-" + sev, type: "button", "aria-pressed": "true", text: count + " " + sev });
+      chip.addEventListener("click", function () {
+        filters[sev] = !filters[sev];
+        chip.classList.toggle("off", !filters[sev]);
+        chip.setAttribute("aria-pressed", String(!!filters[sev]));
+        document.querySelectorAll(".finding.sev-" + sev).forEach(function (n) { n.classList.toggle("hidden", !filters[sev]); });
+      });
+      filters[sev] = true;
+      chips.append(chip);
+    });
+    info.append(chips);
+    var actions = el("div", { "class": "row" });
+    var jsonBtn = el("button", { "class": "link", type: "button", text: "Download JSON" });
+    jsonBtn.addEventListener("click", function () { download(JSON.stringify(r, null, 2), "analysis.json", "application/json"); });
+    var mdBtn = el("button", { "class": "link", type: "button", text: "Download report (Markdown)" });
+    mdBtn.addEventListener("click", downloadMarkdown);
+    actions.append(jsonBtn, mdBtn);
+    info.append(actions);
+    overview.append(g, info);
+    out.append(overview);
+
+    if (r.executive_summary) {
+      var ex = section("Overview");
+      ex.append(el("p", { text: r.executive_summary }));
+      out.append(ex);
+    }
+
+    // Summary
+    var sum = section("Key sentences");
+    var ul = el("ul", { "class": "plain" });
+    (r.summary.length ? r.summary : ["No sentences extracted."]).forEach(function (s) { ul.append(el("li", { text: s })); });
+    sum.append(ul);
+    out.append(sum);
+
+    // Key facts
+    var f = r.key_facts;
+    var facts = section("Key facts");
+    var dl = el("dl", { "class": "facts" });
+    [["Parties", f.parties.join("; ")], ["Effective date", f.effective_date], ["Term", f.term],
+     ["Governing law", f.governing_law], ["Amounts", f.amounts.join(", ")], ["Notice periods", f.notice_periods.join(", ")]
+    ].forEach(function (pair) {
+      dl.append(el("dt", { text: pair[0] }), el("dd", { text: pair[1] || "Not detected" }));
+    });
+    facts.append(dl);
+    out.append(facts);
+
+    // Findings
+    var fin = section("Risk findings (" + r.findings.length + ")");
+    if (!r.findings.length) fin.append(el("p", { text: "No risky patterns were detected." }));
+    r.findings.forEach(function (x) {
+      var card = el("article", { "class": "finding sev-" + x.severity });
+      card.append(el("h3", {}, badge(x.severity), x.title));
+      card.append(el("div", { "class": "where", text: x.clause_label + " · " + x.category + (x.mitigated ? " · partly mitigated" : "") }));
+      if (x.excerpt) card.append(el("blockquote", { text: x.excerpt }));
+      card.append(el("div", { text: x.explanation }));
+      card.append(el("div", { "class": "ask" }, el("strong", { text: "Suggested ask: " }), x.recommendation));
+      fin.append(card);
+    });
+    out.append(fin);
+
+    // Clauses
+    var cl = section("Clause overview");
+    var table = el("table", {});
+    table.append(el("thead", {}, el("tr", {}, el("th", { text: "Clause" }), el("th", { text: "Topic" }), el("th", { text: "Summary" }), el("th", { text: "Risk" }))));
+    var body = el("tbody", {});
+    r.clauses.forEach(function (c) {
+      var title = ((c.label || "") + " " + (c.heading || "")).trim() || ("Clause " + c.index);
+      var risk = c.risk_count ? badge(c.max_severity, c.risk_count + " · " + c.max_severity) : "-";
+      body.append(el("tr", {}, el("td", { text: title }), el("td", { text: c.topic }), el("td", { text: c.summary }), el("td", {}, risk)));
+    });
+    table.append(body);
+    cl.append(table);
+    cl.append(el("p", { "class": "disclaimer", text: r.disclaimer }));
+    out.append(cl);
+
+    out.classList.remove("hidden");
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function download(content, name, type) {
+    var url = URL.createObjectURL(new Blob([content], { type: type }));
+    var a = el("a", { href: url, download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function downloadMarkdown() {
+    var req = state.lastRequest && state.lastRequest("md");
+    if (!req) return;
+    fetch(req.url, req.options).then(function (res) { return res.text(); })
+      .then(function (md) { download(md, "analysis.md", "text/markdown"); })
+      .catch(function () { showError("Could not build the Markdown report."); });
+  }
+})();
+</script>
+</body>
+</html>

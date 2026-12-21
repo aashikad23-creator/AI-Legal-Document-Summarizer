@@ -1,0 +1,48 @@
+MASTER SERVICES AGREEMENT
+
+This Master Services Agreement (the "Agreement") is made on 1 December 2026 between Nimbus Cloud Services Pvt. Ltd. (the "Provider") and Orchid Retail Ltd. (the "Client"). This is a fictional sample contract written for demonstration purposes only.
+
+1. Definitions and Scope
+"Services" means the cloud analytics platform, dashboards and support described in Schedule A. "Deliverables" means all reports, models and materials created by the Provider for the Client under this Agreement.
+
+2. Term and Renewal
+This Agreement begins on the Effective Date and continues for an initial term of 12 months. It shall automatically renew for successive terms of 12 months each unless the Client cancels in writing at least 90 days before the end of the then-current term.
+
+3. Fees and Payment
+The Client shall pay INR 1,200,000 per annum, invoiced annually in advance and due within 15 days of the invoice date. All fees are non-refundable. Late payments incur interest at 2% per month. The Provider may suspend the Services immediately if any invoice is overdue.
+
+4. Changes to the Agreement
+The Provider may modify the Services, pricing or these terms at any time without prior notice by posting updated terms on its website. Continued use of the Services means the Client accepts the changes.
+
+5. Termination
+The Provider may terminate this Agreement at any time, for any reason, at its sole discretion, with immediate effect. The Client may terminate only for a material breach that remains uncured for 60 days, and shall pay an early termination fee equal to 50% of the remaining fees for the then-current term.
+
+6. Intellectual Property
+All Deliverables, and all intellectual property in them, shall belong to the Provider. The Client hereby assigns to the Provider all right, title and interest in any feedback, data models and improvements, and grants the Provider a perpetual, irrevocable, worldwide license to use Client Data for any purpose.
+
+7. Confidentiality
+Each party shall keep the other party's Confidential Information secret and use it only for this Agreement. These obligations continue indefinitely after termination.
+
+8. Data and Privacy
+The Provider may share the Client's customer data and personal information with its third-party partners and affiliates for marketing and analytics purposes.
+
+9. Warranties
+The Services are provided "AS IS" and "AS AVAILABLE". The Provider disclaims all warranties, express or implied, including merchantability and fitness for a particular purpose.
+
+10. Indemnification and Liability
+The Client shall indemnify and hold harmless the Provider from and against any and all claims, losses, damages and costs arising out of the Client's use of the Services. The Client shall have unlimited liability for any breach of this Agreement.
+
+11. Restrictive Covenants
+During the term and for 24 months afterwards, the Client shall not engage in any competing business, nor solicit the Provider's employees or customers.
+
+12. Assignment
+The Provider may assign this Agreement to any third party without the Client's consent. The Client may not assign this Agreement without the Provider's prior written consent.
+
+13. Dispute Resolution
+All disputes arising out of this Agreement shall be resolved by binding arbitration in Mumbai. The Client waives any right to a jury trial or to participate in a class action.
+
+14. Governing Law
+This Agreement is governed by the laws of India. The courts at Mumbai shall have exclusive jurisdiction over any matter not subject to arbitration.
+
+15. Entire Agreement
+This Agreement is the entire agreement between the parties and replaces all earlier discussions. Any notice must be sent in writing to the address on the first page.

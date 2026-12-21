@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "legal-doc-analyzer"
+version = "1.0.0"
+description = "Summarise legal documents and flag risky clauses with an explainable rule engine, REST API and web UI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "pypdf>=4.0",
+    "python-docx>=1.1",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+llm = ["anthropic>=0.40"]
+
+[project.scripts]
+legal-analyzer = "legal_analyzer.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["legal_analyzer*"]
+
+[tool.setuptools.package-data]
+legal_analyzer = ["static/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
